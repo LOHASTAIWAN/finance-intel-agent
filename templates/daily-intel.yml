@@ -1,0 +1,60 @@
+name: Daily Buy-Side Finance Intel Briefing
+
+on:
+  schedule:
+    # 每日台北時間 07:30 (UTC 23:30) 全自動執行：更新 GitHub Pages 情報並寄送 Gmail 晨報
+    - cron: '30 23 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: '僅測試模式（不提交更新、不寄信）'
+        required: false
+        default: 'false'
+
+permissions:
+  contents: write
+
+jobs:
+  run-daily-briefing:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run self-test guard
+        run: python3 scripts/run_daily_intel.py --self-test
+
+      - name: Run Gemini Grounding daily intelligence pipeline & Gmail dispatch
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          RECIPIENT_EMAIL: ${{ secrets.RECIPIENT_EMAIL || 'lohas007@gmail.com' }}
+        run: |
+          if [ -z "$GEMINI_API_KEY" ]; then
+            echo "::warning::GEMINI_API_KEY secret is not configured yet. Skipping live Gemini fetch; configure Repository Secrets to activate daily auto-updates."
+            exit 0
+          fi
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
+            python3 scripts/run_daily_intel.py --dry-run
+          else
+            python3 scripts/run_daily_intel.py
+          fi
+
+      - name: Commit updated reports to refresh GitHub Pages
+        if: github.event.inputs.dry_run != 'true'
+        run: |
+          git config user.name "finance-intel-bot[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -n "$(git status --porcelain data/ reports/)" ]; then
+            git add data/ reports/
+            git commit -m "intel: daily high-SNR finance briefing $(TZ=Asia/Taipei date +%Y-%m-%d)"
+            git push
+          else
+            echo "No new changes to commit."
+          fi

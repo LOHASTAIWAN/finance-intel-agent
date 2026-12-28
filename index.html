@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Buy-Side 財經戰略情報終端｜美台韓半導體供應鏈 × 總體經濟高信噪比晨報</title>
+  <meta
+    name="description"
+    content="頂級買方機構（Buy-Side）美、台、韓科技供應鏈與總體經濟全自動 AI 財經情報終端。透過三層過濾漏斗、100 分制信噪比評分、Gemini Google Search Grounding 與 Google Sheets 7 日去重庫，每日晨間自動推播高價值戰略情報至 Gmail。"
+  />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%2314191F'/%3E%3Cpath d='M16 44L26 30L35 37L48 20' fill='none' stroke='%23E6C27A' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='48' cy='20' r='3.5' fill='%2374C69D'/%3E%3C/svg%3E"
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="masthead" role="banner">
+    <div class="container masthead-inner">
+      <div class="brand-block">
+        <div class="brand-kicker">BUY-SIDE INTELLIGENCE DESK · US / TW / KR SUPPLY CHAIN</div>
+        <h1 class="brand-title">財經戰略情報終端</h1>
+      </div>
+      <div class="masthead-actions">
+        <div class="date-stamp" id="header-updated-stamp" aria-live="polite">載入最新報表時間…</div>
+        <a
+          id="btn-open-sheet"
+          class="btn btn-subtle"
+          href="https://docs.google.com/spreadsheets/d/1g2tC5_TUu1tlGyZzk0jQ3WuAvZNfNciTmAQ1h-3qlfU/edit"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Google Sheets 去重庫 ↗
+        </a>
+        <button id="btn-theme-toggle" class="btn btn-icon" type="button" aria-label="切換淺色或深色閱讀模式" title="切換淺色／深色桌台模式">
+          <span id="theme-toggle-label">深色桌台</span>
+        </button>
+      </div>
+    </div>
+
+    <nav class="primary-nav" aria-label="主要功能檢視">
+      <div class="container nav-inner">
+        <button class="nav-tab is-active" id="tab-briefing" data-view="briefing" type="button">
+          今日戰略晨報
+          <span class="nav-count" id="nav-briefing-count">6</span>
+        </button>
+        <button class="nav-tab" id="tab-scanner" data-view="scanner" type="button">
+          Gemini 即時聯網掃描
+        </button>
+        <button class="nav-tab" id="tab-registry" data-view="registry" type="button">
+          追蹤關鍵字與 7 日去重庫
+        </button>
+        <button class="nav-tab" id="tab-automation" data-view="automation" type="button">
+          每日 Gmail &amp; 自動化部署
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container main-content" id="main-content">
+    <!-- VIEW 1: DAILY BRIEFING -->
+    <section id="view-briefing" class="view-panel is-active" aria-labelledby="tab-briefing">
+      <article class="weathervane-sheet" id="weathervane-sheet">
+        <div class="weathervane-top">
+          <div class="regime-group">
+            <span class="regime-tag" id="regime-badge">結構分化（謹慎防禦）</span>
+            <span class="regime-code" id="regime-code">Mixed-Cautious</span>
+          </div>
+          <div class="report-picker-wrap">
+            <label for="report-date-select" class="sr-only">選擇報告日期</label>
+            <select id="report-date-select" class="select-input" aria-label="選擇歷史報告日期"></select>
+            <button id="btn-export-md" class="btn btn-outline btn-sm" type="button">匯出 Markdown</button>
+            <button id="btn-export-json" class="btn btn-outline btn-sm" type="button">匯出 JSON</button>
+            <button id="btn-preview-email-jump" class="btn btn-primary btn-sm" type="button">預覽 Gmail 晨報</button>
+          </div>
+        </div>
+
+        <p class="weathervane-text" id="macro-weathervane-text">
+          正在載入今日總體風向球分析…
+        </p>
+
+        <div class="metrics-strip" aria-label="今日漏斗過濾統計">
+          <div class="metric-cell">
+            <span class="metric-label">掃描原始新聞</span>
+            <strong class="metric-value mono" id="metric-scanned">--</strong>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-label">三層漏斗剔除雜訊</span>
+            <strong class="metric-value mono" id="metric-noise">--</strong>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-label">入選高信噪比 (≥75)</span>
+            <strong class="metric-value mono" id="metric-passed">--</strong>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-label">平均 SNR 評分</span>
+            <strong class="metric-value mono" id="metric-avg-score">--</strong>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-label">雜訊濾除效率</span>
+            <strong class="metric-value mono" id="metric-filter-rate">--</strong>
+          </div>
+        </div>
+      </article>
+
+      <section class="filter-bar" aria-label="情報篩選控制項">
+        <div class="domain-pills" id="domain-filter-group" role="group" aria-label="關注領域篩選">
+          <button class="domain-btn is-active" data-domain="ALL" type="button">全部領域</button>
+          <button class="domain-btn" data-domain="AI與半導體" type="button">AI 與半導體 <span class="weight-hint">40%</span></button>
+          <button class="domain-btn" data-domain="雲端巨頭與演算法" type="button">雲端巨頭 CSP <span class="weight-hint">25%</span></button>
+          <button class="domain-btn" data-domain="總體經濟與資金流向" type="button">總體經濟 <span class="weight-hint">20%</span></button>
+          <button class="domain-btn" data-domain="地緣政治與貿易合規" type="button">地緣與合規 <span class="weight-hint">15%</span></button>
+        </div>
+
+        <div class="filter-controls">
+          <label class="range-control" for="snr-threshold-range">
+            <span>最低信噪比</span>
+            <input id="snr-threshold-range" type="range" min="75" max="95" step="1" value="75" />
+            <strong class="mono" id="snr-threshold-value">75</strong>
+          </label>
+          <div class="search-wrap">
+            <label for="intel-search-input" class="sr-only">搜尋標題、供應鏈標的或關鍵字</label>
+            <input
+              id="intel-search-input"
+              type="search"
+              class="text-input"
+              placeholder="搜尋標的、關鍵字（如 CoWoS、HBM4E、5.03%）"
+            />
+          </div>
+        </div>
+      </section>
+
+      <div id="intel-feed" class="intel-feed" aria-live="polite"></div>
+    </section>
+
+    <!-- VIEW 2: LIVE GEMINI SCANNER -->
+    <section id="view-scanner" class="view-panel" aria-labelledby="tab-scanner" hidden>
+      <div class="editorial-sheet">
+        <div class="section-header">
+          <div>
+            <div class="section-kicker">LIVE GEMINI API + GOOGLE SEARCH GROUNDING</div>
+            <h2 class="section-title">網頁直連 Gemini 即時聯網掃描引擎</h2>
+          </div>
+          <span class="status-note">金鑰僅存放於本機瀏覽器 localStorage，絕不外傳</span>
+        </div>
+        <p class="section-lead">
+          直接於瀏覽器端呼叫 Gemini API 並啟用 Google Search Grounding，強制注入今日台北時間（GMT+8）限定檢索過去 24 小時最新美、台、韓科技供應鏈與總經情報，自動套用三層漏斗評分、URL 雜湊去重並即時寫入本終端。
+        </p>
+
+        <div class="scanner-grid">
+          <div class="form-group">
+            <label for="gemini-api-key-input" class="field-label">
+              Gemini API Key
+              <a href="https://aistudio.google.com/app/api-keys" target="_blank" rel="noopener noreferrer" class="inline-link">前往 Google AI Studio 取得 ↗</a>
+            </label>
+            <div class="input-row">
+              <input
+                id="gemini-api-key-input"
+                type="password"
+                class="text-input mono"
+                placeholder="AIzaSy..."
+                autocomplete="off"
+              />
+              <button id="btn-save-api-key" class="btn btn-outline" type="button">儲存至瀏覽器</button>
+              <button id="btn-clear-api-key" class="btn btn-subtle" type="button">清除</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="gemini-model-select" class="field-label">推理模型選擇</label>
+            <select id="gemini-model-select" class="select-input full-width">
+              <option value="gemini-2.5-flash">gemini-2.5-flash（預設・高速聯網與配額友善）</option>
+              <option value="gemini-2.5-pro">gemini-2.5-pro（深度買方供應鏈推演）</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="scanner-extra-focus" class="field-label">本次額外聚焦指令（選填，將併入 Watchlist_Keywords）</label>
+          <input
+            id="scanner-extra-focus"
+            type="text"
+            class="text-input full-width"
+            placeholder="例如：特別追蹤台積電法說前瞻、HBM4 良率、美債 10Y 殖利率突破 5% 後續效應"
+          />
+        </div>
+
+        <div class="scanner-actions">
+          <button id="btn-run-live-scan" class="btn btn-primary" type="button">
+            啟動 Gemini 聯網掃描（過去 24 小時）
+          </button>
+          <button id="btn-open-gmail-draft" class="btn btn-outline" type="button">
+            以目前晨報開啟 Gmail 撰寫草稿 ↗
+          </button>
+          <span id="scanner-status-text" class="scanner-status" aria-live="polite">待命中</span>
+        </div>
+
+        <div id="scanner-log-box" class="log-console mono" hidden></div>
+      </div>
+
+      <div class="editorial-sheet">
+        <div class="section-header">
+          <div>
+            <div class="section-kicker">THREE-LAYER ABSOLUTE FUNNEL &amp; 100-PT RUBRIC</div>
+            <h2 class="section-title">內建系統提示詞與防幻覺規範摘要</h2>
+          </div>
+          <button id="btn-copy-skill-prompt" class="btn btn-outline btn-sm" type="button">複製完整 SKILL.md 提示詞</button>
+        </div>
+        <div class="rubric-grid">
+          <div class="rubric-card">
+            <h3>三層絕對過濾漏斗（Score = 0 丟棄）</h3>
+            <ul class="clean-list">
+              <li><strong>剔除純盤面雜訊</strong>：無基本面催化劑的單日漲跌播報。</li>
+              <li><strong>剔除業配與公關稿</strong>：無合約金額 MOU、未證實預熱、空泛喊話。</li>
+              <li><strong>剔除舊聞重炒</strong>：命中過去 7 日 URL 雜湊或標題相似度 ≥ 55% 之重複事件。</li>
+            </ul>
+          </div>
+          <div class="rubric-card">
+            <h3>100 分制信噪比評分（僅保留 ≥ 75 分）</h3>
+            <ul class="clean-list">
+              <li><strong>數據具體性（30 分）</strong>：明確財報數字、CapEx、良率、生效日。</li>
+              <li><strong>產業鏈外溢（30 分）</strong>：美股指引 → 台股代工／韓股記憶體傳導。</li>
+              <li><strong>預期差（25 分）</strong>：顯著優於／低於共識或政策急轉彎。</li>
+              <li><strong>時效確定性（15 分）</strong>：過去 24 小時官方公告或權威外電。</li>
+            </ul>
+          </div>
+          <div class="rubric-card">
+            <h3>艦長視角與防幻覺鐵律</h3>
+            <ul class="clean-list">
+              <li><strong>動態時間鎖定</strong>：程式注入台北當日日期 <code>after:昨日</code>。</li>
+              <li><strong>嚴禁捏造數據</strong>：缺漏金額一律標註「未揭露具體金額」。</li>
+              <li><strong>艦長買方三軸</strong>：上中下游庫存水位 × 擴產折舊壓力 × 債市信用利差。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: WATCHLIST & DEDUP REGISTRY -->
+    <section id="view-registry" class="view-panel" aria-labelledby="tab-registry" hidden>
+      <div class="editorial-sheet">
+        <div class="section-header">
+          <div>
+            <div class="section-kicker">DYNAMIC WATCHLIST_KEYWORDS</div>
+            <h2 class="section-title">動態追蹤關鍵字清單</h2>
+          </div>
+          <div class="button-group">
+            <button id="btn-export-watchlist-csv" class="btn btn-outline btn-sm" type="button">匯出試算表 CSV</button>
+            <a
+              class="btn btn-primary btn-sm"
+              href="https://docs.google.com/spreadsheets/d/1g2tC5_TUu1tlGyZzk0jQ3WuAvZNfNciTmAQ1h-3qlfU/edit"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              開啟雲端試算表 ↗
+            </a>
+          </div>
+        </div>
+
+        <form id="watchlist-add-form" class="watchlist-form">
+          <input
+            id="new-keyword-input"
+            type="text"
+            class="text-input"
+            placeholder="新增追蹤關鍵字（例如：CoPoS 面板級封裝、巨大 WRO）"
+            required
+          />
+          <select id="new-keyword-domain" class="select-input">
+            <option value="AI與半導體">AI與半導體 (40%)</option>
+            <option value="雲端巨頭與演算法">雲端巨頭與演算法 (25%)</option>
+            <option value="總體經濟與資金流向">總體經濟與資金流向 (20%)</option>
+            <option value="地緣政治與貿易合規">地緣政治與貿易合規 (15%)</option>
+          </select>
+          <input
+            id="new-keyword-note"
+            type="text"
+            class="text-input"
+            placeholder="買方觀察重點（選填）"
+          />
+          <button type="submit" class="btn btn-primary">加入追蹤</button>
+        </form>
+
+        <div id="watchlist-grid" class="watchlist-grid"></div>
+      </div>
+
+      <div class="editorial-sheet">
+        <div class="section-header">
+          <div>
+            <div class="section-kicker">7-DAY SHA-256 DEDUPLICATION LEDGER · NEWS_HISTORY</div>
+            <h2 class="section-title">過去 7 日去重指紋庫</h2>
+          </div>
+          <span class="mono status-note" id="seen-count-badge">0 筆活躍指紋</span>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table" id="seen-history-table">
+            <thead>
+              <tr>
+                <th>日期</th>
+                <th>URL 雜湊指紋</th>
+                <th>領域</th>
+                <th>SNR</th>
+                <th>事件標題</th>
+                <th>來源</th>
+              </tr>
+            </thead>
+            <tbody id="seen-history-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: AUTOMATION & GMAIL DEPLOYMENT HUB -->
+    <section id="view-automation" class="view-panel" aria-labelledby="tab-automation" hidden>
+      <div class="editorial-sheet">
+        <div class="section-header">
+          <div>
+            <div class="section-kicker">ZERO-SERVER DUAL-ENGINE DAILY SCHEDULE</div>
+            <h2 class="section-title">電腦關機全自動每日推播（Gmail × Gemini × GitHub Pages）</h2>
+          </div>
+          <a
+            class="btn btn-outline btn-sm"
+            href="https://github.com/LOHASTAIWAN/finance-intel-agent/settings/secrets/actions"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            設定 GitHub Secrets ↗
+          </a>
+        </div>
+
+        <div class="engine-grid">
+          <div class="engine-card">
+            <div class="engine-badge">引擎 A · 推薦最速啟用</div>
+            <h3>Google Apps Script + Sheets + Gmail</h3>
+            <p class="engine-desc">
+              零伺服器成本、免設 Gmail 應用程式密碼。本系統已自動在您的雲端硬碟建立原生試算表 <strong>AI_財經情報去重庫</strong>（含雙工作表與今日 6 筆基準資料）。
+            </p>
+            <ol class="step-list">
+              <li>開啟 <a href="https://docs.google.com/spreadsheets/d/1g2tC5_TUu1tlGyZzk0jQ3WuAvZNfNciTmAQ1h-3qlfU/edit" target="_blank" rel="noopener noreferrer" class="inline-link">AI_財經情報去重庫 ↗</a> → 上方選單「擴充功能 → Apps Script」。</li>
+              <li>貼上 <code>gas/Code.gs</code>（已內建 4.3 分鐘防逾時、9 KB 屬性防爆與 7 日去重）。</li>
+              <li>於「專案設定 → 指令碼屬性」填入 <code>GEMINI_API_KEY</code>。</li>
+              <li>執行 <code>runTestMode()</code> 驗證無誤後，執行一次 <code>setupDailyTrigger()</code> 即自動完成每日台北時間 07:00–08:00 寄信排程。</li>
+            </ol>
+            <div class="card-actions">
+              <button class="btn btn-primary btn-sm" data-copy-file="gas/Code.gs" type="button">一鍵複製 gas/Code.gs</button>
+              <button class="btn btn-outline btn-sm" data-copy-file="gas/appsscript.json" type="button">複製 appsscript.json</button>
+            </div>
+          </div>
+
+          <div class="engine-card">
+            <div class="engine-badge">引擎 B · 網頁同步自動更新</div>
+            <h3>GitHub Actions 每日 07:30 自動掃描與寄信</h3>
+            <p class="engine-desc">
+              每日台北時間 07:30（UTC 23:30）自動執行 <code>scripts/run_daily_intel.py</code>，透過 Gemini Grounding 更新 <code>data/reports.json</code> 讓本網站同步刷新，並經 Gmail SMTP 寄出晨報。
+            </p>
+            <ol class="step-list">
+              <li>前往 GitHub Repo <a href="https://github.com/LOHASTAIWAN/finance-intel-agent/settings/secrets/actions" target="_blank" rel="noopener noreferrer" class="inline-link">Settings → Secrets → Actions ↗</a>。</li>
+              <li>新增 <code>GEMINI_API_KEY</code>（必要，啟動每日網頁自動更新）。</li>
+              <li>若要由 GitHub 同步寄信，再新增 <code>GMAIL_USER</code>（如 <code>lohas007@gmail.com</code>）與 <code>GMAIL_APP_PASSWORD</code>。</li>
+              <li>至 <a href="https://github.com/LOHASTAIWAN/finance-intel-agent/actions" target="_blank" rel="noopener noreferrer" class="inline-link">Actions 頁籤 ↗</a> 點擊 <code>Run workflow</code> 即可即時測試。</li>
+            </ol>
+            <div class="card-actions">
+              <button class="btn btn-primary btn-sm" data-copy-file="templates/daily-intel.yml" type="button">複製 daily-intel.yml</button>
+              <button class="btn btn-outline btn-sm" data-copy-file="scripts/antigravity_trigger.py" type="button">複製雲端 Trigger 腳本</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="editorial-sheet">
+        <div class="section-header">
+          <div>
+            <div class="section-kicker">GMAIL HTML BRIEFING PREVIEW</div>
+            <h2 class="section-title">每日 08:00 手沖咖啡晨報 — Gmail 實機版面預覽</h2>
+          </div>
+          <div class="button-group">
+            <button id="btn-preview-desktop" class="btn btn-outline btn-sm is-active" type="button">桌面版寬度</button>
+            <button id="btn-preview-mobile" class="btn btn-outline btn-sm" type="button">手機版寬度</button>
+            <button id="btn-copy-email-html" class="btn btn-primary btn-sm" type="button">複製 HTML 郵件碼</button>
+            <button id="btn-download-email-html" class="btn btn-subtle btn-sm" type="button">下載 .html</button>
+          </div>
+        </div>
+        <div class="email-preview-shell" id="email-preview-shell">
+          <iframe
+            id="email-preview-frame"
+            class="email-preview-frame"
+            title="Gmail 戰略晨報 HTML 預覽"
+            sandbox="allow-same-origin"
+          ></iframe>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>Buy-Side 財經戰略情報終端</strong> · Powered by Antigravity Skill + Gemini Google Search Grounding + Google Sheets Deduplication
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/LOHASTAIWAN/finance-intel-agent" target="_blank" rel="noopener noreferrer">GitHub 原始碼</a>
+        <span>·</span>
+        <a href="https://docs.google.com/spreadsheets/d/1g2tC5_TUu1tlGyZzk0jQ3WuAvZNfNciTmAQ1h-3qlfU/edit" target="_blank" rel="noopener noreferrer">AI_財經情報去重庫</a>
+        <span>·</span>
+        <a href="https://aistudio.google.com/app/api-keys" target="_blank" rel="noopener noreferrer">Google AI Studio</a>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast-banner" class="toast-banner" role="status" aria-live="polite" hidden></div>
+  <script src="./app.js" defer></script>
+</body>
+</html>

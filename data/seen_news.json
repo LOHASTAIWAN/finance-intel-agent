@@ -1,0 +1,50 @@
+[
+  {
+    "date": "2026-12-28",
+    "url_hash": "849f89e4b5b6b4d2",
+    "headline": "美國《2026出口管制現代化法案》將自動生效，鎖死先進AI晶片對中銷售與雲端遠端算力租賃",
+    "score": 95,
+    "category": "地緣政治與貿易合規",
+    "source_url": "https://www.pbs.org/newshour/politics/trump-says-he-wont-sign-ai-chips-export-control-bill-but-it-can-become-law-without-him"
+  },
+  {
+    "date": "2026-12-28",
+    "url_hash": "2e6c5a74f0a193c8",
+    "headline": "SK海力士宣布完成HBM4E開發並啟動量產，AI超高頻寬記憶體邁入新世代",
+    "score": 93,
+    "category": "AI與半導體",
+    "source_url": "https://news.skhynix.com/en/mass-production-hbm4e/"
+  },
+  {
+    "date": "2026-12-28",
+    "url_hash": "9a14c702d8e531b0",
+    "headline": "Man Group警訊：五大雲端巨頭2027年資本支出估達1.13兆美元，自由現金流恐出現1,500億美元缺口",
+    "score": 89,
+    "category": "雲端巨頭與演算法",
+    "source_url": "https://finance.biggo.com/news/99fdd677-6afa-47a3-b9d2-61cd07143549"
+  },
+  {
+    "date": "2026-12-28",
+    "url_hash": "4c7d91e3a6b208f5",
+    "headline": "美國10年期公債殖利率升抵5.03%，Fitch預警高資金成本延續並估2027年Fed恐再升息兩次",
+    "score": 87,
+    "category": "總體經濟與資金流向",
+    "source_url": "https://www.fitchratings.com/research/corporate-finance/north-america-credit-outlook-balances-ai-led-growth-and-higher-rates-23-12-2026"
+  },
+  {
+    "date": "2026-12-28",
+    "url_hash": "6d3a1f98c4e722a1",
+    "headline": "台積電CoWoS月產能2026年估達12至14萬片供需缺口收斂至10%，外溢封裝加速分流至矽品與Intel EMIB",
+    "score": 84,
+    "category": "AI與半導體",
+    "source_url": "https://io-fund.com/ai-stocks/tsmc-cowos-packaging-ai-chip-bottleneck"
+  },
+  {
+    "date": "2026-12-28",
+    "url_hash": "b19e7c24f3a805d9",
+    "headline": "AI算力與I/O頻寬落差擴大催生矽光子CPO商轉拐點，3.2T世代與機櫃級液冷CDU成標配",
+    "score": 81,
+    "category": "AI與半導體",
+    "source_url": "https://www.simpletechtrend.com/en/post/semicon-taiwan-2026-siph-summit-full-readout-en"
+  }
+]

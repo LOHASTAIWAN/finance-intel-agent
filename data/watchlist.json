@@ -1,0 +1,22 @@
+{
+  "domains": [
+    { "name": "AI與半導體", "weight": 40, "description": "晶圓代工先進製程、CoWoS/先進封裝、HBM、ASIC、矽光子 CPO、電力與液冷散熱" },
+    { "name": "雲端巨頭與演算法", "weight": 25, "description": "CSP 資本支出 CapEx 指引、自由現金流與舉債融資、推論成本、AI Agent 商業化" },
+    { "name": "總體經濟與資金流向", "weight": 20, "description": "Fed 利率、10 年期美債殖利率、美元／台幣／韓元／日圓匯率轉折" },
+    { "name": "地緣政治與貿易合規", "weight": 15, "description": "晶片與設備出口管制、雲端算力租賃禁令、關稅壁壘與海關暫扣令 WRO" }
+  ],
+  "keywords": [
+    { "keyword": "台積電 CoWoS 先進封裝 產能利用率", "domain": "AI與半導體", "enabled": true, "note": "追蹤月產能、外溢至矽品/OSAT與資本支出折舊" },
+    { "keyword": "HBM4 HBM4E SK海力士 三星 良率", "domain": "AI與半導體", "enabled": true, "note": "追蹤韓廠 TSV 產能、12 層 vs 8 層成本與長約定價" },
+    { "keyword": "矽光子 CPO 光通訊 1.6T 3.2T", "domain": "AI與半導體", "enabled": true, "note": "追蹤台積電 COUPE、測試良率與可插拔過渡期" },
+    { "keyword": "AI伺服器 液冷散熱 CDU 資料中心電力", "domain": "AI與半導體", "enabled": true, "note": "追蹤 100kW+ 機櫃滲透率與核電/燃氣 PPA 瓶頸" },
+    { "keyword": "ASIC 客製化晶片 Broadcom 世芯 創意", "domain": "AI與半導體", "enabled": true, "note": "追蹤美系 CSP 自研晶片取代 GPU 進度" },
+    { "keyword": "CSP AI 資本支出 CapEx 自由現金流", "domain": "雲端巨頭與演算法", "enabled": true, "note": "追蹤 MSFT/AMZN/GOOGL/META/ORCL 舉債與 ROI" },
+    { "keyword": "企業級 AI Agent 商業化 營收 推論成本", "domain": "雲端巨頭與演算法", "enabled": true, "note": "驗證 AI 基礎設施變現速度與毛利率" },
+    { "keyword": "聯準會 Fed 利率 10年期美債殖利率", "domain": "總體經濟與資金流向", "enabled": true, "note": "追蹤 5% 殖利率關卡與科技股折現率壓力" },
+    { "keyword": "美元 台幣 韓元 日圓 匯率 外資流向", "domain": "總體經濟與資金流向", "enabled": true, "note": "追蹤台美利差、套利交易與亞幣轉折" },
+    { "keyword": "美國晶片出口管制 雲端算力租賃 禁令", "domain": "地緣政治與貿易合規", "enabled": true, "note": "追蹤 S.6088 執行細則與盟國 150 天設備同步" },
+    { "keyword": "關稅壁壘 海關暫扣令 WRO 巨大 供應鏈移轉", "domain": "地緣政治與貿易合規", "enabled": true, "note": "追蹤美國 CBP WRO 與供應鏈移轉合規" },
+    { "keyword": "晶圓代工 庫存週期 折舊壓力 稼動率", "domain": "AI與半導體", "enabled": true, "note": "艦長視角專屬：追蹤上中下游庫存水位與折舊拐點" }
+  ]
+}
